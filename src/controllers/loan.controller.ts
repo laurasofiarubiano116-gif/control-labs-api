@@ -1,52 +1,57 @@
-import { Request, Response } from 'express';
-import * as loanService from '../services/LoanService';
-export const obtenerPrestamos = async (_req: Request, res: Response): Promise<void> => {
-  try {
-    const prestamos = await loanService.obtenerPrestamos();
-    res.status(200).json({ status: 'success', data: prestamos });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: 'Error al obtener los préstamos' });
-  }
-};
-export const crearPrestamo = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const nuevoPrestamo = await loanService.crearPrestamo(req.body);
-    res.status(201).json({ status: 'success', message: 'Préstamo registrado correctamente', data: nuevoPrestamo });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: 'Error al registrar el préstamo' });
-  }
-};
-export const aceptarPrestamo = async (req: Request<{ id: string }>, res: Response): Promise<void> => {
-  try {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ status: 'error', message: 'ID de préstamo inválido' });
-      return;
+import { NextFunction, Request, Response } from 'express';
+import { loanService } from '../container';
+import { ICreateLoanDTO } from '../dtos/loan.dto';
+
+export class LoanController {
+  public static createLoan = async (
+    req: Request<Record<string, string>, unknown, ICreateLoanDTO>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const loan = await loanService.createLoan(req.body);
+      res.status(201).json({ success: true, data: loan });
+    } catch (error) {
+      next(error);
     }
-    const prestamo = await loanService.aceptarPrestamo(id);
-    if (!prestamo) {
-      res.status(404).json({ status: 'error', message: 'Préstamo no encontrado' });
-      return;
+  };
+
+  public static getLoansByFilter = async (
+    req: Request<Record<string, string>, unknown, unknown, { roomId?: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const loans = await loanService.getLoans({ roomId: req.query.roomId });
+      res.status(200).json({ success: true, data: loans });
+    } catch (error) {
+      next(error);
     }
-    res.status(200).json({ status: 'success', message: 'Préstamo aceptado correctamente', data: prestamo });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: 'Error al aceptar el préstamo' });
-  }
-};
-export const obtenerHistorial = async (req: Request, res: Response): Promise<void> => {
-  try {
-    const obtenerTexto = (valor: unknown): string | undefined => typeof valor === 'string' ? valor : undefined;
-    const historial = await loanService.obtenerHistorial({
-      room: obtenerTexto(req.query.room),
-      startDate: obtenerTexto(req.query.startDate),
-      endDate: obtenerTexto(req.query.endDate)
-    });
-    res.status(200).json({ status: 'success', data: historial });
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ status: 'error', message: 'Error al obtener el historial' });
-  }
-};
+  };
+
+  public static getLoanById = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const loan = await loanService.getLoanDetail(req.params.id);
+      res.status(200).json({ success: true, data: loan });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public static acceptLoanInventory = async (
+    req: Request<{ id: string }>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const loan = await loanService.acceptLoan(req.params.id);
+      res.status(200).json({ success: true, data: loan });
+    } catch (error) {
+      next(error);
+    }
+  };
+}
