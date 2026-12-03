@@ -67,3 +67,22 @@ export function verificarAdmin(
 
   next();
 }
+
+
+export function verificarRoles(...rolesPermitidos: string[]) {
+  return (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): void => {
+    if (!req.usuario || !rolesPermitidos.includes(req.usuario.rol)) {
+      res.status(403).json({
+        message: "No tiene permisos para realizar esta operación"
+      });
+      return;
+    }
+
+    next();
+  };
+}
+
