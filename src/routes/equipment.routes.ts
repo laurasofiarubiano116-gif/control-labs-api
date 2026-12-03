@@ -1,7 +1,18 @@
+
 import { Router } from "express";
-import { obtenerEquipos, crearEquipo, actualizarEquipo } from "../controllers/equipment.controller";
+
+import {
+  obtenerEquipos,
+  crearEquipo,
+  actualizarEquipo,
+  eliminarEquipo
+} from "../controllers/equipment.controller";
+
 const router = Router();
+
 router.get("/", obtenerEquipos);
 router.post("/", crearEquipo);
 router.patch("/:id", actualizarEquipo);
+router.delete("/:id", eliminarEquipo);
+
 export default router;
