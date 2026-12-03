@@ -25,7 +25,7 @@ export async function obtenerUsuario(req: Request, res: Response): Promise<void>
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
-      res.status(400).json({ message: "ID inválido" });
+      res.status(400).json({ message: "ID invï¿½lido" });
       return;
     }
     const result = await pool.query(`SELECT id, nombre, correo, rol, estado, creado_en FROM users WHERE id = $1 AND eliminado = FALSE`, [id]);
@@ -43,7 +43,7 @@ export async function crearUsuario(req: Request, res: Response): Promise<void> {
   try {
     const { nombre, correo, password, rol } = req.body;
     if (typeof nombre !== "string" || !nombre.trim() || typeof correo !== "string" || !correo.trim() || typeof password !== "string" || password.length < 8 || !roles.includes(rol)) {
-      res.status(400).json({ message: "Ingrese nombre, correo, contraseña de mínimo 8 caracteres y un rol válido" });
+      res.status(400).json({ message: "Ingrese nombre, correo, contraseï¿½a de mï¿½nimo 8 caracteres y un rol vï¿½lido" });
       return;
     }
     const passwordHash = await hashPassword(password);
@@ -51,7 +51,7 @@ export async function crearUsuario(req: Request, res: Response): Promise<void> {
     res.status(201).json({ message: "Usuario registrado correctamente", usuario: result.rows[0] });
   } catch (error) {
     if ((error as { code?: string }).code === "23505") {
-      res.status(409).json({ message: "El correo ya está registrado" });
+      res.status(409).json({ message: "El correo ya estï¿½ registrado" });
       return;
     }
     console.error(error);
@@ -62,7 +62,7 @@ export async function actualizarUsuario(req: Request, res: Response): Promise<vo
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
-      res.status(400).json({ message: "ID inválido" });
+      res.status(400).json({ message: "ID invï¿½lido" });
       return;
     }
     const { rol, estado, password } = req.body;
@@ -70,7 +70,7 @@ export async function actualizarUsuario(req: Request, res: Response): Promise<vo
     const valores: unknown[] = [];
     if (rol !== undefined) {
       if (!roles.includes(rol)) {
-        res.status(400).json({ message: "Rol inválido" });
+        res.status(400).json({ message: "Rol invï¿½lido" });
         return;
       }
       valores.push(rol);
@@ -78,7 +78,7 @@ export async function actualizarUsuario(req: Request, res: Response): Promise<vo
     }
     if (estado !== undefined) {
       if (!estados.includes(estado)) {
-        res.status(400).json({ message: "Estado inválido" });
+        res.status(400).json({ message: "Estado invï¿½lido" });
         return;
       }
       valores.push(estado);
@@ -86,14 +86,14 @@ export async function actualizarUsuario(req: Request, res: Response): Promise<vo
     }
     if (password !== undefined) {
       if (typeof password !== "string" || password.length < 8) {
-        res.status(400).json({ message: "La contraseña debe tener mínimo 8 caracteres" });
+        res.status(400).json({ message: "La contraseï¿½a debe tener mï¿½nimo 8 caracteres" });
         return;
       }
       valores.push(await hashPassword(password));
       campos.push(`password_hash = $${valores.length}`);
     }
     if (campos.length === 0) {
-      res.status(400).json({ message: "Envíe rol, estado o password para actualizar" });
+      res.status(400).json({ message: "Envï¿½e rol, estado o password para actualizar" });
       return;
     }
     valores.push(id);
@@ -112,7 +112,7 @@ export async function eliminarUsuario(req: Request, res: Response): Promise<void
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) {
-      res.status(400).json({ message: "ID inválido" });
+      res.status(400).json({ message: "ID invï¿½lido" });
       return;
     }
     const result = await pool.query(`UPDATE users SET eliminado = TRUE, estado = "inactivo" WHERE id = $1 AND eliminado = FALSE RETURNING id`, [id]);
@@ -120,7 +120,7 @@ export async function eliminarUsuario(req: Request, res: Response): Promise<void
       res.status(404).json({ message: "Usuario no encontrado" });
       return;
     }
-    res.json({ message: "Usuario eliminado lógicamente" });
+    res.json({ message: "Usuario eliminado lï¿½gicamente" });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Error al eliminar usuario" });
