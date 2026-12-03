@@ -21,3 +21,4 @@ router.post('/', verificarToken, verificarAdmin, crearPrestamo);
 router.put('/:id/accept', verificarToken, verificarAdmin, aceptarPrestamo);
 
 export default router;
+
