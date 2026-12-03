@@ -9,12 +9,13 @@ import {
 
 import {
   verificarToken,
-  verificarAdmin
+  verificarAdmin,
+  verificarRoles
 } from "../middlewares/auth.middleware";
 
 const router = Router();
 
-router.get("/", verificarToken, verificarAdmin, obtenerAmbientes);
+router.get("/", verificarToken, verificarRoles("admin", "docente"), obtenerAmbientes);
 router.post("/", verificarToken, verificarAdmin, crearAmbiente);
 router.patch("/:id", verificarToken, verificarAdmin, actualizarAmbiente);
 router.delete("/:id", verificarToken, verificarAdmin, eliminarAmbiente);
